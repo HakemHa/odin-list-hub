@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_17_184457) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_17_193449) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "user_likes", force: :cascade do |t|
+    t.bigint "liking_id", null: false
+    t.bigint "liked_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["liked_id"], name: "index_user_likes_on_liked_id"
+    t.index ["liking_id", "liked_id"], name: "index_user_likes_on_liking_id_and_liked_id", unique: true
+    t.index ["liking_id"], name: "index_user_likes_on_liking_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
@@ -27,4 +37,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_17_184457) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
+
+  add_foreign_key "user_likes", "users", column: "liked_id"
+  add_foreign_key "user_likes", "users", column: "liking_id"
 end

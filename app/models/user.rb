@@ -16,4 +16,11 @@ class User < ApplicationRecord
     [ "lower(username) = :value OR lower(email) = :value", { value: login } ]
     ).first
   end
+
+  # User likes associations
+  has_many :given_likes, class_name: "UserLike", foreign_key: :liking_id, dependent: :destroy
+  has_many :liked_users, through: :given_likes, source: :liked
+
+  has_many :received_likes, class_name: "UserLike", foreign_key: :liked_id, dependent: :destroy
+  has_many :liking_users, through: :received_likes, source: :liking
 end
