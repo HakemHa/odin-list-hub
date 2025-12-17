@@ -11,5 +11,5 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root new_user_session_path
+  root to: redirect("/users/sign_in")
 end
