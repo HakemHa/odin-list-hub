@@ -10,9 +10,40 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_18_193712) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_18_201446) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "likes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "element_liked_type", null: false
+    t.bigint "element_liked_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["element_liked_type", "element_liked_id"], name: "index_likes_on_element_liked"
+    t.index ["element_liked_type", "element_liked_id"], name: "index_likes_on_element_liked_type_and_element_liked_id"
+    t.index ["user_id", "element_liked_type", "element_liked_id"], name: "idx_on_user_id_element_liked_type_element_liked_id_46c91eb5af", unique: true
+    t.index ["user_id"], name: "index_likes_on_user_id"
+  end
+
+  create_table "list_elements", force: :cascade do |t|
+    t.bigint "parent_id", null: false
+    t.string "element_type", null: false
+    t.bigint "element_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["element_type", "element_id"], name: "index_list_elements_on_element"
+    t.index ["element_type", "element_id"], name: "index_list_elements_on_element_type_and_element_id"
+    t.index ["parent_id"], name: "index_list_elements_on_parent_id"
+  end
+
+  create_table "lists", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_lists_on_user_id"
+  end
 
   create_table "post_comments", force: :cascade do |t|
     t.bigint "post_id", null: false
@@ -66,6 +97,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_18_193712) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "likes", "users"
+  add_foreign_key "list_elements", "lists", column: "parent_id"
+  add_foreign_key "lists", "users"
   add_foreign_key "post_comments", "posts"
   add_foreign_key "post_comments", "users"
   add_foreign_key "post_likes", "posts"

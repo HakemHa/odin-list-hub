@@ -33,4 +33,17 @@ class User < ApplicationRecord
 
   # Comments associations
   has_many :post_comments, dependent: :destroy
+
+  # List associations
+  has_many :lists, dependent: :destroy
+
+  # Likes associations
+  has_many :likes, dependent: :destroy
+  has_many :liked_users, through: :likes, source: :element_liked, source_type: "User"
+  has_many :liked_lists, through: :likes, source: :element_liked, source_type: "List"
+  has_many :liked_posts, through: :likes, source: :element_liked, source_type: "Post"
+  has_many :liked_commenta, through: :likes, source: :element_liked, source_type: "PostComment"
+
+  has_many :received_likes, as: :element_liked, class_name: "Like"
+  has_many :users_liking, through: :received_likes, source: :user
 end

@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  parent: one
+  element: one
+  element_type: Element
+
+two:
+  parent: two
+  element: two
+  element_type: Element
