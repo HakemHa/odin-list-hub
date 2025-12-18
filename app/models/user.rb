@@ -30,4 +30,7 @@ class User < ApplicationRecord
   # Post likes association
   has_many :post_likes, dependent: :destroy
   has_many :liked_posts, through: :post_likes, source: :post
+
+  # Comments associations
+  has_many :post_comments, dependent: :destroy
 end
