@@ -26,4 +26,8 @@ class User < ApplicationRecord
 
   # User posts associations
   has_many :posts, foreign_key: :author_id, dependent: :destroy
+
+  # Post likes association
+  has_many :post_likes, dependent: :destroy
+  has_many :liked_posts, through: :post_likes, source: :post
 end
