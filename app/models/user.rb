@@ -2,10 +2,10 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable
+         :recoverable, :rememberable, :validatable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
 
   validates :username, presence: true, uniqueness: true
-  validates :username, format: { with: /\A[a-zA-Z0-9_]+\z/ }
+  validates :username, format: { with: /\A[a-zA-Z0-9_\s()]+\z/ }
 
   # Make log-in via username
   attr_accessor :login
@@ -15,6 +15,28 @@ class User < ApplicationRecord
     where(conditions).where(
     [ "lower(username) = :value OR lower(email) = :value", { value: login } ]
     ).first
+  end
+
+  # Log-in from google
+  def self.from_omniauth(auth)
+    if auth.nil?
+      return User.new
+    end
+    user = find_by(email: auth.info.email)
+    if user.nil?
+      user = where(provider: auth.provider, uid: auth.uid).first_or_create do |user|
+        user.email = auth.info.email
+        user.password = Devise.friendly_token[0, 20]
+        user.username = auth.info.name.presence || "#{auth.info.first_name} #{auth.info.last_name}".strip
+        user.username = user.email.split("@").first if user.username.blank?
+      end
+    end
+    user.provider ||= auth.provider
+    user.uid ||= auth.uid
+    if user.new_record?
+      user.save!
+    end
+    user
   end
 
   # User likes associations

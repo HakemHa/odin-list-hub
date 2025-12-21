@@ -52,6 +52,11 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Omniauth for google sign-up
+  gem "omniauth"
+  gem "omniauth-google-oauth2"
+  gem "dotenv-rails", groups: [ :development, :test ]
 end
 
 group :development do
