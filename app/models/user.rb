@@ -7,6 +7,9 @@ class User < ApplicationRecord
   validates :username, presence: true, uniqueness: true
   validates :username, format: { with: /\A[a-zA-Z0-9_\s()]+\z/ }
 
+  # Mailer
+  after_create :send_welcome_email
+
   # Make log-in via username
   attr_accessor :login
   def self.find_for_database_authentication(warden_condition)
@@ -33,6 +36,7 @@ class User < ApplicationRecord
     end
     user.provider ||= auth.provider
     user.uid ||= auth.uid
+    user.image_url = auth.info.image
     if user.new_record?
       user.save!
     end
@@ -68,4 +72,10 @@ class User < ApplicationRecord
 
   has_many :received_likes, as: :element_liked, class_name: "Like"
   has_many :users_liking, through: :received_likes, source: :user
+
+  private
+
+  def send_welcome_email
+    UserMailer.welcome_email(self).deliver_later
+  end
 end

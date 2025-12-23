@@ -57,6 +57,10 @@ group :development, :test do
   gem "omniauth"
   gem "omniauth-google-oauth2"
   gem "dotenv-rails", groups: [ :development, :test ]
+
+  # Letter Opener (to see sent mails on the browser)
+  gem "letter_opener"
+  gem "letter_opener_web", "~> 3.0"
 end
 
 group :development do
