@@ -1,0 +1,15 @@
+<%= turbo_stream.update "list-form" do %>
+    <div class="popup-content">
+        <button class="back-btn" href="<%= add_form_path(type: @type, parent_id: @parent_id) %>" data-turbo-stream="true">
+            X
+        </button>
+        <%= form_with model: @record, url: create_and_add_path do |f| %>
+            <%= f.hidden_field :parent_id, value: @parent_id %>
+            <%= f.label :title %>
+            <% if @type == 'post' %>
+                <%= f.text_field :content %>
+            <% end %>
+            <%= f.submit "Create & Add" %>
+        <% end %>
+    </div>
+<% end %>

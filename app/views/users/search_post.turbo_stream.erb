@@ -1,0 +1,15 @@
+<% if @first_load %>
+    <%= turbo_stream.update "comments_post_#{@post.id}" do %>
+        <%= render "comments", comments: @results %>
+    <% end %>
+    <%= turbo_stream.append "comments_post_#{@post.id}" do %>
+        <%= render "infinite_scroll", pagy: @pagy, id: "post" %>
+    <% end %>
+<% else %>
+    <%= turbo_stream.before "post_pagination" do %>
+        <%= render 'comments', comments: @results %>
+    <% end %>
+    <%= turbo_stream.replace "post_pagination" do %>
+        <%= render "infinite_scroll", pagy: @pagy, id: "post" %>
+    <% end %>
+<% end %>

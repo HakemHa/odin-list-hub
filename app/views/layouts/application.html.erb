@@ -20,11 +20,12 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= stylesheet_link_tag "reset" %>
+    <%= stylesheet_link_tag "main_page", "data-turbo-track": Rails.env.production? ? "reload" : "" %>
   </head>
 
-  <body>
-    <p class="notice"><%= notice %></p>
-    <p class="alert"><%= alert %></p>
+  <body data-controller="main-page">
     <%= yield %>
+    <div id="fade-out" class="hidden"></div>
   </body>
 </html>

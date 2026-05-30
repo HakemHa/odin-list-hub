@@ -1,0 +1,6 @@
+<%= turbo_stream.before "user_pagination" do %>
+    <%= render 'list', locals: {elements: @lists} %>
+<% end %>
+<%= turbo_stream.replace "user_pagination" do %>
+    <%= render "infinite_scroll", pagy: @pagy, id: "user_lists" %>
+<% end %>

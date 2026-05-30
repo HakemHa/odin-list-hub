@@ -1,0 +1,9 @@
+<% if locals[:title] %>
+    <h3><%= locals[:title] %></h3>
+<% end %>
+<%= turbo_stream_from locals[:id], :elements %>
+<div class="list-contents" id="<%= locals[:id] %>-contents">
+    <% locals[:elements].each do |l| %>
+        <%= render "element", l: l %>
+    <% end %>
+</div>

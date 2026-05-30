@@ -1,0 +1,58 @@
+<div class="" id="top-bar">
+    <div class="" id="search-bar-container">
+        <form action="/search.turbo_stream" method="get" role="search" data-turbo-frame="_top">
+            <label for="search-input" class="hidden">Search Content</label>
+            <input type="search" id="search-input" name="query" placeholder="Search..." data-main-page-target="query"/>
+            <button type="submit" data-action="click->main-page#filter_content_by_text"><svg xmlns="http://www.w3.org/2000/svg" width="800px" height="800px" viewBox="0 0 24 24" id="Layer_1" data-name="Layer 1"><defs><style>.cls-1{fill:none;stroke:#020202;stroke-miterlimit:10;stroke-width:1.91px;}</style></defs><circle class="cls-1" cx="9.14" cy="9.14" r="7.64"/><line class="cls-1" x1="22.5" y1="22.5" x2="14.39" y2="14.39"/></svg></button>
+        </form>
+    </div>
+    <div class="button-container" id="create-button-container">
+        <button type="button" aria-label="Create new list" data-action="click->main-page#show_create_list_form">
+            <span class="icon" aria-hidden="true">+</span>
+        </button>
+        <div class="hidden" id="create-list-form" data-main-page-target="createListForm">
+            <div class="field" id="create-form-parent-list">
+                <span>Parent List:</span>
+                <div class="parent-selector-display">
+                    <span data-main-page-target="selectedParentName"><%= 
+                        if request.path == "/users/list"  && !List.find(params[:id]).root?
+                            List.find(params[:id]).title
+                        else
+                            "Created Lists"
+                        end
+                    %></span>
+                    <input type="hidden", data-main-page-target="parentLocation" value=<%= 
+                        if request.path == "/users/list" && !List.find(params[:id]).root?
+                            List.find(params[:id]).id
+                        else
+                            user.created_lists.id
+                        end
+                    %>>
+                    <button type="button" data-action="click->main-page#open_tree_picker" class="edit-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--!Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M402.6 83.2l90.2 90.2c3.8 3.8 3.8 10 0 13.8L274.4 405.6l-92.8 10.3c-12.4 1.4-22.9-9.1-21.5-21.5l10.3-92.8L388.8 83.2c3.8-3.8 10-3.8 13.8 0zm162-22.9l-48.8-48.8c-15.2-15.2-39.9-15.2-55.2 0l-35.4 35.4c-3.8 3.8-3.8 10 0 13.8l90.2 90.2c3.8 3.8 10 3.8 13.8 0l35.4-35.4c15.2-15.3 15.2-40 0-55.2zM384 346.2V448H64V128h229.8c3.2 0 6.2-1.3 8.5-3.5l40-40c7.6-7.6 2.2-20.5-8.5-20.5H48C21.5 64 0 85.5 0 112v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V306.2c0-10.7-12.9-16-20.5-8.5l-40 40c-2.2 2.3-3.5 5.3-3.5 8.5z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="field" id="create-form-list-title">
+                <label>List Title</label>
+                <input  type="text"
+                        data-main-page-target="listTitle"
+                        data-action="input->main-page#validate_title"
+                        placeholder="Enter title...">
+                <span class="hidden" data-main-page-target="errorLabel">Invalid Characters</span>
+            </div>
+            <button data-action="click->main-page#submit_new_list">Create List</button>
+        </div>
+    </div>
+    <div class="button-container" id="profile-button-container">
+        <button type="button" data-action="click->main-page#show_profile_form">
+            <img src=<%= user.image_url %> alt="Profile Image">
+        </button>
+        <div class="hidden" id="profile-form" data-main-page-target="profileForm">
+            <%= link_to "My Lists", my_lists_path %>
+            <%= link_to "My Profile", edit_user_registration_path %>
+            <%= button_to "Sign Out", destroy_user_session_path, method: :delete %>
+        </div>
+    </div>
+</div>
+<%= render "users/choose_parent_tree", created_lists: @user.created_lists %>

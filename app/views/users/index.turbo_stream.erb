@@ -1,0 +1,15 @@
+<% if params[:liked_page] %>
+    <%= turbo_stream.before "liked-content_pagination" do %>
+        <%= render 'list', locals: {elements: @liked_content} %>
+    <% end %>
+    <%= turbo_stream.replace "liked-content_pagination" do %>
+        <%= render "infinite_scroll", pagy: @liked_pagy, id: "liked-content", param: :liked_page %>
+    <% end %>
+<% elsif params[:recent_page] %>
+    <%= turbo_stream.before "recent-content_pagination" do %>
+        <%= render 'list', locals: {elements: @recent_content} %>
+    <% end %>
+    <%= turbo_stream.replace "recent-content_pagination" do %>
+        <%= render "infinite_scroll", pagy: @recent_pagy, id: "recent-content", param: :recent_page %>
+    <% end %>
+<% end %>

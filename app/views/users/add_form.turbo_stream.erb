@@ -1,0 +1,29 @@
+<%= turbo_stream.update "list-form" do %>
+    <div class="popup-overlay">
+        <div class="popup-content">
+            <button class="close-btn" onclick="document.getElementById('list-form').classList.add('hidden')">X</button>
+            <h3>Select <%= @type.capitalize %> to add</h3>
+            <%= form_with url: list_elements_path, method: :post do |f| %>
+                <%= f.hidden_field :parent_id, value: @parent_list.id %>
+                <%= f.hidden_field :element_type, value: @type.classify %>
+                <div class="options-list">
+                    <% @options.each do |option| %>
+                        <label>
+                            <%= f.radio_button :element_id, option_id %>
+                            <%= option.try(:title) || option.try(:username) %>
+                        </label>
+                    <% end %>
+                </div>
+                <div class="popup-footer">
+                    <% if @type == 'user' %>
+                        <%= f.button "Add #{current_user.username}(me)", name: "element_id", value: current_user.id, class: "left-btn" %>
+                    <% else %>
+                        <%= link_to "New #{@type.capitalize}", new_content_path(type: @type, parent_id: @parent_list.id), data: { turbo_stream: true }, class: "left-btn" %>
+                    <% end %>
+                    <%= f.submit "Select", class: "right-btn" %>
+                </div>
+            <% end %>
+        </div>
+    </div>
+<% end %>
+<%= turbo_stream.remove_class "list-form", "hidden" %>

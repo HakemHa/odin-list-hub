@@ -1,0 +1,3 @@
+<div class="<%= l.model_name.param_key %>-preview" data-action="click->main-page#redirect_to_content" data-url=<%= send("view_#{l.model_name.param_key}_path",id: l.id) %>>
+    <h6 class="<%= l.model_name.param_key %>-title" data-main-page-target="title"> <%= l.respond_to?(:title) ? l.title : l.username %> </h6>
+</div>

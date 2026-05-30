@@ -1,0 +1,23 @@
+<%= render "navbar", user: @user %>
+<%= turbo_stream_from @post, :content %>
+<%= render "post_content", user: @user, post: @post %>
+<div class="hidden post-form pop-up" data-main-page-target="postForm" data-post-id="<%= @post.id %>">
+    <button data-action="click->main-page#close_edit_post_form" aria-label="Close Form">X</button>
+    <span class="hidden warning">Your post must have a title!</span>
+    <label for="post_title" class="hidden">Title</label>
+    <input type="text" name="post_title" class="post_title_input" data-main-page-target="postTitle" placeholder="Title" value="<%= @post.title %>">
+    <label for="post_text" class="hidden">Post text</label>
+    <textarea name="post_text" class="post_title_text" data-main-page-target="postText" rows="10" cols="50" placeholder="This is my post..."><%= @post.content %></textarea>
+    <button type="button" data-action="click->main-page#submit_edit_post">Edit Post</button>
+</div>
+<div class="comment-section">
+    <div class="comment-form">
+        <input type="text" placeholder="Add a comment..." data-main-page-target="postComment" data-post-id="<%= @post.id %>">
+        <button type="button" data-action="click->main-page#submit_comment">Submit</button>
+    </div>
+    <%= turbo_stream_from @post, :comments %>
+    <%= turbo_frame_tag "comments_post_#{@post.id}" do %>
+        <%= render "comments", comments: @comments %>
+        <%= render "infinite_scroll", pagy: @pagy, id: "post" %>
+    <% end %>
+</div>

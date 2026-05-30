@@ -1,0 +1,37 @@
+<%= render "navbar", user: @user %>
+<div class="list-container">
+    <div class="dropdown">
+        <% is_list_root = @list == @user.created_lists %>
+        <% is_post_root = @list == @user.created_posts %>
+        <button type="button" data-action="click->main-page#show_post_form" onclick="this.closest('.dropdown').querySelector('.dropdown-content').classList.toggle('hidden')">
+            +
+        </button>
+        <div class="dropdown-content hidden">
+            <% if !is_post_root %>
+                <%= link_to "Add List", add_form_path(type: 'list', parent_id: @list.id), data: { turbo_stream: true } %>
+            <% end %>
+            <% if !is_list_root %>
+                <%= link_to "Add Post", add_form_path(type: 'post', parent_id: @list.id), data: { turbo_stream: true } %>
+            <% end %>
+            <% if !(is_list_root || is_post_root)%>
+                <%= link_to "Add User", add_form_path(type: 'user', parent_id: @list.id), data: { turbo_stream: true } %>
+            <% end %>
+        </div>
+    </div>
+    <%= turbo_frame_tag "list_elements_#{@list.id}" do %>
+        <%= render "list", locals: {title: @list.title, elements: @list_elements, id: @list.id} %>
+        <%= render "infinite_scroll", pagy: @pagy, id: "list" %>
+    <% end %>
+</div>
+<%= turbo_frame_tag "list-form", class: "hidden" %>
+<!--
+<div class="hidden post-form pop-up" data-main-page-target="postForm" data-list-id="<%= @list.id %>">
+    <button data-action="click->main-page#close_post_form">X</button>
+    <span class="hidden warning">Your post must have a title!</span>
+    <label for="post_title" class="hidden">Title</label>
+    <input type="text" name="post_title" class="post_title_input" data-main-page-target="postTitle" placeholder="Title">
+    <label for="post_text" class="hidden">Post text</label>
+    <textarea name="post_text" class="post_title_text" data-main-page-target="postText" rows="10" cols="50" placeholder="This is my post..."></textarea>
+    <button type="button" data-action="click->main-page#submit_post">Submit Post</button>
+</div>
+-->

@@ -5,14 +5,15 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :omniauthable, omniauth_providers: [ :google_oauth2 ]
 
   validates :username, presence: true, uniqueness: true
-  validates :username, format: { with: /\A[a-zA-Z0-9_\s()]+\z/ }
+  validates :username, format: { with: /\A[a-zA-Z0-9_\s().']+\z/ }
 
   # Mailer
   after_create :send_welcome_email
+  after_create :create_root_lists
 
   # Make log-in via username
   attr_accessor :login
-  def self.find_for_database_authentication(warden_condition)
+  def self.find_for_database_authentication(warden_conditions)
     conditions = warden_conditions.dup
     login = conditions.delete(:login)&.downcase
     where(conditions).where(
@@ -36,26 +37,14 @@ class User < ApplicationRecord
     end
     user.provider ||= auth.provider
     user.uid ||= auth.uid
-    user.image_url = auth.info.image
-    if user.new_record?
-      user.save!
-    end
+    p "THIS IS THE AUTH", auth.info.image
+    user.image_url ||= auth.info.image
+    user.save!
     user
   end
 
-  # User likes associations
-  has_many :given_likes, class_name: "UserLike", foreign_key: :liking_id, dependent: :destroy
-  has_many :liked_users, through: :given_likes, source: :liked
-
-  has_many :received_likes, class_name: "UserLike", foreign_key: :liked_id, dependent: :destroy
-  has_many :liking_users, through: :received_likes, source: :liking
-
   # User posts associations
   has_many :posts, foreign_key: :author_id, dependent: :destroy
-
-  # Post likes association
-  has_many :post_likes, dependent: :destroy
-  has_many :liked_posts, through: :post_likes, source: :post
 
   # Comments associations
   has_many :post_comments, dependent: :destroy
@@ -68,14 +57,45 @@ class User < ApplicationRecord
   has_many :liked_users, through: :likes, source: :element_liked, source_type: "User"
   has_many :liked_lists, through: :likes, source: :element_liked, source_type: "List"
   has_many :liked_posts, through: :likes, source: :element_liked, source_type: "Post"
-  has_many :liked_commenta, through: :likes, source: :element_liked, source_type: "PostComment"
+  has_many :liked_comments, through: :likes, source: :element_liked, source_type: "PostComment"
+
+  # User belonging in lists associations
+  has_many :list_elements, as: :element, dependent: :destroy
+  has_many :element_of_lists, through: :list_elements, source: :parent
 
   has_many :received_likes, as: :element_liked, class_name: "Like"
   has_many :users_liking, through: :received_likes, source: :user
+
+  def created_lists
+    self.lists.find_by(title: "Created Lists")
+  end
+
+  def created_posts
+    self.lists.find_by(title: "Created Posts")
+  end
+
+  def liked_elements
+    self.lists.find_by(title: "Liked Elements")
+  end
 
   private
 
   def send_welcome_email
     UserMailer.welcome_email(self).deliver_later
+  end
+
+  def create_root_lists
+    List.create!(
+      user_id: self.id,
+      title: "Created Lists"
+    )
+    List.create!(
+      user_id: self.id,
+      title: "Created Posts"
+    )
+    List.create!(
+      user_id: self.id,
+      title: "Liked Elements"
+    )
   end
 end

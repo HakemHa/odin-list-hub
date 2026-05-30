@@ -1,2 +1,29 @@
-<h1>Users#index</h1>
-<p>Find me in app/views/users/index.html.erb</p>
+<div class="desktop-grid2x1 mobile-grid3x1" id="main-container">
+    <%= render "navbar", user: @user %>
+    <div id="main-content">
+        <div class="list-container" id="liked-content" data-main-page-target="likedContent">
+            <%= turbo_frame_tag "liked_content_frame" do %>
+                <%= render 'list', locals: {elements: @liked_content, title: "Liked Content"} %>
+                <%= render "infinite_scroll", pagy: @liked_pagy, id: "liked-content", param: :liked_page %>
+            <% end %>
+        </div>
+        <div class="list-container" id="recent-content" data-main-page-target="recentContent">
+            <%= turbo_frame_tag "recent_content_frame" do %>
+                <%= render 'list', locals: {elements: @recent_content, title: "Recent Content", id: 0} %>
+                <%= render "infinite_scroll", pagy: @recent_pagy, id: "recent-content", param: :recent_page %>
+            <% end %>
+        </div>
+    </div>
+    <div id="content-buttons-container">
+        <div class="button-container" id="recent-content-button-container">
+            <button type="button" aria-label="See recent content" data-action="click->main-page#show_recent_content">
+                <span class="icon" aria-hidden="true">🕒</span>
+            </button>
+        </div>
+        <div class="button-container" id="liked-content-button-container">
+            <button type="button" aria-label="See liked content" data-action="click->main-page#show_liked_content">
+                <span class="icon" aria-hidden="true">👍</span>
+            </button>
+        </div>
+    </div>
+</div>

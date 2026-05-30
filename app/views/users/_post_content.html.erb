@@ -1,0 +1,9 @@
+<div class="post-content" id="post-content">
+    <% if user.id == post.author_id %>
+        <button type="button" data-action="click->main-page#open_edit_post_form">Edit</button>
+    <% end %>
+    <h2 class="post-title"><%= post.title %></h2>
+    <div class="post-text">
+        <%= simple_format(render_post_markup(post.content)) %>
+    </div>
+</div>

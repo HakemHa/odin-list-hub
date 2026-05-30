@@ -1,0 +1,15 @@
+<% if @first_load %>
+    <%= turbo_stream.update "list_elements_#{@list.id}" do %>
+        <%= render "list", locals: {title: @list.title, elements: @results, id: @list.id} %>
+        <%= turbo_stream.append "list_elements_#{@list.id}" do %>
+            <%= render "infinite_scroll", pagy: @pagy, id: "list" %>
+        <% end %>
+    <% end %>
+<% else %>
+    <%= turbo_stream.before "list_pagination" do %>
+        <%= render 'list', locals: {elements: @results} %>
+    <% end %>
+    <%= turbo_stream.replace "list_pagination" do %>
+        <%= render "infinite_scroll", pagy: @pagy, id: "list" %>
+    <% end %>
+<% end %>

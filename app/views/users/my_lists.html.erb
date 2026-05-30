@@ -1,0 +1,5 @@
+<%= render "navbar", user: @user %>
+<div class="list-container">
+    <%= render "list", locals: {title: "Created Lists", elements: @lists, id: @user.created_lists.id} %>
+    <%= render "infinite_scroll", pagy: @pagy, id: "my_lists" %>
+</div>

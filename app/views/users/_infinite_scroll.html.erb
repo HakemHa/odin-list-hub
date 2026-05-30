@@ -1,0 +1,16 @@
+<% param ||= :page %>
+<% if pagy.next %>
+    <% if @query %>
+        <%= turbo_frame_tag "#{id}_pagination",
+                            src: url_for(request.query_parameters.merge(param => pagy.next, format: :turbo_stream, query: @query, context_type: @type, context_id: @id)),
+                            loading: :lazy do %>
+            <p>Loading...</p>
+        <% end %>
+    <% else %>
+        <%= turbo_frame_tag "#{id}_pagination",
+                            src: url_for(request.query_parameters.merge(param => pagy.next, format: :turbo_stream)),
+                            loading: :lazy do %>
+            <p>Loading...</p>
+        <% end %>
+    <% end %>
+<% end %>
